@@ -34,6 +34,8 @@ public class Polynomial {
 	 * The degree of the zero polynomial is 0.
 	 */
 	public int getDegree() {
+		if (coefficients.length == 0)
+			return 0;
 		int degree = coefficients.length - 1;
 		while (degree > 0 && coefficients[degree] == 0) {
 			degree--;
@@ -81,8 +83,12 @@ public class Polynomial {
 	 * @post: this polynomial and the given polynomial are not changed
 	 */
 	public Polynomial adds(Polynomial polynomial) {
-		// TODO (Question 3): implement
-		return null;
+		Polynomial newPolynomial = new Polynomial(coefficients);
+		for (int i = polynomial.getDegree(); i >= 0; i--) {
+			double sum = polynomial.getCoefficient(i) + getCoefficient(i);
+			newPolynomial.setCoefficient(i, sum);
+		}
+		return newPolynomial;
 	}
 
 	/*
@@ -92,16 +98,24 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial multiply(double a) {
-		// TODO (Question 3): implement
-		return null;
+		double[] newCoefficients = coefficients.clone();
+		for (int i = 0; i < newCoefficients.length; i++) {
+			newCoefficients[i] *= a;
+		}
+		return new Polynomial(newCoefficients);
 	}
 
 	/*
 	 * Returns the value of this polynomial for the given x.
 	 */
 	public double computePolynomial(double x) {
-		// TODO (Question 4): implement
-		return 0.0;
+		double xToThePower = 1;
+		double sum = 0;
+		for (int i = 0; i <= getDegree(); i++) {
+			sum += xToThePower * getCoefficient(i);
+			xToThePower *= x;
+		}
+		return sum;
 	}
 
 	/*
@@ -112,8 +126,14 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial getFirstDerivation() {
-		// TODO (Question 5): implement
-		return null;
+		int degree = getDegree();
+		if (degree == 0)
+			return new Polynomial();
+		double[] derivativeCoefficients = new double[degree];
+		for (int i = 1; i <= degree; i++) {
+			derivativeCoefficients[i - 1] = i * getCoefficient(i);
+		}
+		return new Polynomial(derivativeCoefficients);
 	}
 
 	/*
@@ -124,7 +144,9 @@ public class Polynomial {
 	 * is 0, and the value of the second derivative at x is not 0.
 	 */
 	public boolean isExtrema(double x) {
-		// TODO (Question 6): implement
-		return false;
+		Polynomial derivative = getFirstDerivation();
+		Polynomial secondDerivative = derivative.getFirstDerivation();
+		return derivative.computePolynomial(x) == 0 &&
+				secondDerivative.computePolynomial(x) != 0;
 	}
 }
